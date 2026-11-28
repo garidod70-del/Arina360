@@ -82,7 +82,13 @@ jobs:
           npx cap add android
           npx cap sync android
           grep -q 'android.permission.INTERNET' android/app/src/main/AndroidManifest.xml || \
-            sed -i 's#<manifest#<manifest\\n    <uses-permission android.permission.INTERNET />#' android/app/src/main/AndroidManifest.xml
+            python3 - <<'PY'
+            from pathlib import Path
+            p = Path("android/app/src/main/AndroidManifest.xml")
+            s = p.read_text()
+            s = s.replace("<manifest", '<manifest\\n    <uses-permission android:name="android.permission.INTERNET" />', 1)
+            p.write_text(s)
+            PY
           sed -i '/defaultConfig {/a\\        ndk { abiFilters "arm64-v8a" }' android/app/build.gradle
 
       - name: Build ARM64 debug APK
