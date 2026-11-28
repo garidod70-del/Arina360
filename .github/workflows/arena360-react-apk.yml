@@ -56,15 +56,13 @@ jobs:
       - name: Configure Capacitor without editing the uploaded archive
         working-directory: build-src
         run: |
-          cat > capacitor.config.ts <<'EOF'
-          import type { CapacitorConfig } from '@capacitor/cli';
-          const config: CapacitorConfig = {
-            appId: 'mn.arina.arena360',
-            appName: 'ARENA 360',
-            webDir: 'dist',
-            android: { allowMixedContent: false }
-          };
-          export default config;
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "mn.arina.arena360",
+            "appName": "ARENA 360",
+            "webDir": "dist",
+            "android": { "allowMixedContent": false }
+          }
           EOF
 
       - name: Build web app
