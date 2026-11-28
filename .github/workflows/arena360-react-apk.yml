@@ -7,6 +7,7 @@ on:
       - arena360-react-apk
     paths:
       - arena-360.zip
+      - .github/workflows/arena360-react-apk.yml
 
 permissions:
   contents: read
@@ -48,22 +49,20 @@ jobs:
       - name: Install web and Capacitor dependencies
         working-directory: build-src
         run: |
-          npm install --no-audit --no-fund
-          npm install --no-audit --no-fund @capacitor/core@7.4.3 @capacitor/android@7.4.3
-          npm install --no-audit --no-fund --save-dev @capacitor/cli@7.4.3
+          npm install --legacy-peer-deps --no-audit --no-fund
+          npm install --legacy-peer-deps --no-audit --no-fund @capacitor/core@7.4.3 @capacitor/android@7.4.3
+          npm install --legacy-peer-deps --no-audit --no-fund --save-dev @capacitor/cli@7.4.3
 
       - name: Configure Capacitor without editing the uploaded archive
         working-directory: build-src
         run: |
-          cat > capacitor.config.ts <<'EOF'
-          import type { CapacitorConfig } from '@capacitor/cli';
-          const config: CapacitorConfig = {
-            appId: 'mn.arina.arena360',
-            appName: 'ARENA 360',
-            webDir: 'dist',
-            android: { allowMixedContent: false }
-          };
-          export default config;
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "mn.arina.arena360",
+            "appName": "ARENA 360",
+            "webDir": "dist",
+            "android": { "allowMixedContent": false }
+          }
           EOF
 
       - name: Build web app
@@ -75,7 +74,7 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
-          sed -i '/defaultConfig {/a\        ndk { abiFilters "arm64-v8a" }' android/app/build.gradle
+          sed -i '/defaultConfig {/a\\        ndk { abiFilters "arm64-v8a" }' android/app/build.gradle
 
       - name: Build installable ARM64 debug APK
         working-directory: build-src/android

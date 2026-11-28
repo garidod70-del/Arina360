@@ -1,0 +1,40 @@
+name: ARENA 360 CI
+
+on:
+  push:
+    branches: [arena360-hardened-apk]
+    paths:
+      - 'ARENA360-HARDENED-ANDROID-BUILD-UPDATED.zip'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract hardened source archive
+        run: |
+          test -s ARENA360-HARDENED-ANDROID-BUILD-UPDATED.zip
+          mkdir -p .arena360-extract
+          unzip -q ARENA360-HARDENED-ANDROID-BUILD-UPDATED.zip -d .arena360-extract
+          test -s .arena360-extract/work/package.json
+          cp -a .arena360-extract/work/. .
+          rm -rf .arena360-extract
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps --no-audit --no-fund
+      - name: TypeScript check
+        run: npm run lint
+      - name: Safety and security regression tests
+        run: npm run test:safety
+      - name: Production web build
+        run: npm run build
+      - name: Dependency audit report
+        run: npm audit --audit-level=high || true
