@@ -6,6 +6,8 @@ on:
     paths:
       - 'хамгийн сүүлийн зип.zip'
       - 'ARENA360-HARDENED-ANDROID-BUILD-UPDATED.zip'
+      - 'render.yaml'
+      - 'DEPLOY_DEMO_BACKEND_MN.md'
       - '.github/workflows/ci.yml'
   pull_request:
   workflow_dispatch:
@@ -19,6 +21,16 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+
+      - name: Validate Render demo deployment blueprint
+        run: |
+          set -euo pipefail
+          test -s render.yaml
+          grep -q 'name: arina360-demo-api' render.yaml
+          grep -q 'ARENA_DEMO_MODE' render.yaml
+          grep -q 'SESSION_SECRET' render.yaml
+          grep -q '/api/v1/health' render.yaml
+          test -s DEPLOY_DEMO_BACKEND_MN.md
 
       - name: Extract available source archive
         shell: bash
