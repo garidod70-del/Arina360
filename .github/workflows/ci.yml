@@ -6,7 +6,6 @@ on:
     paths:
       - 'хамгийн сүүлийн зип.zip'
       - 'ARENA360-HARDENED-ANDROID-BUILD-UPDATED.zip'
-      - '.github/workflows/ci.yml'
   pull_request:
   workflow_dispatch:
 
