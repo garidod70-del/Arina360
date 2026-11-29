@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: arina360-demo-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: >-
+      rm -rf .render-source &&
+      mkdir -p .render-source &&
+      unzip -q 'хамгийн сүүлийн зип.zip' -d .render-source &&
+      cd .render-source/ARENA360 &&
+      npm install --include=dev --legacy-peer-deps --no-audit --no-fund &&
+      npm run build
+    startCommand: cd .render-source/ARENA360 && npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: NODE_ENV
+        value: production
+      - key: ARENA_DEMO_MODE
+        value: "true"
+      - key: PRODUCTION_AUTH_STRICT
+        value: "false"
+      - key: DISABLE_HMR
+        value: "true"
+      - key: ARENA_DATA_DIR
+        value: /tmp/arina360-data
+      - key: SESSION_SECRET
+        generateValue: true
