@@ -1,0 +1,30 @@
+name: Inspect ARINA demo login source
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/inspect-demo-login.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract uploaded source and collect login files
+        run: |
+          mkdir -p source
+          unzip -q 'хамгийн сүүлийн зип.zip' -d source
+          test -f source/ARENA360/src/lib/api.ts
+          test -f source/ARENA360/src/components/OtpAuthModal.tsx
+          mkdir -p inspect/src/lib inspect/src/components
+          cp source/ARENA360/src/lib/api.ts inspect/src/lib/
+          cp source/ARENA360/src/components/OtpAuthModal.tsx inspect/src/components/
+          find source/ARENA360/src -maxdepth 3 -type f | sort > inspect/source-file-list.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arina-demo-login-source-inspection
+          path: inspect/
+          retention-days: 1
