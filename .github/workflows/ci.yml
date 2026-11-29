@@ -2,9 +2,11 @@ name: ARENA 360 CI
 
 on:
   push:
-    branches: [arena360-hardened-apk]
+    branches: [main, arena360-hardened-apk]
     paths:
+      - 'хамгийн сүүлийн зип.zip'
       - 'ARENA360-HARDENED-ANDROID-BUILD-UPDATED.zip'
+      - '.github/workflows/ci.yml'
   pull_request:
   workflow_dispatch:
 
@@ -14,17 +16,29 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
-      - name: Extract hardened source archive
+      - name: Extract available source archive
+        shell: bash
         run: |
-          test -s ARENA360-HARDENED-ANDROID-BUILD-UPDATED.zip
+          set -euo pipefail
           mkdir -p .arena360-extract
-          unzip -q ARENA360-HARDENED-ANDROID-BUILD-UPDATED.zip -d .arena360-extract
-          test -s .arena360-extract/work/package.json
-          cp -a .arena360-extract/work/. .
+          if [ -s 'хамгийн сүүлийн зип.zip' ]; then
+            unzip -q 'хамгийн сүүлийн зип.zip' -d .arena360-extract
+            test -s .arena360-extract/ARENA360/package.json
+            cp -a .arena360-extract/ARENA360/. .
+          elif [ -s 'ARENA360-HARDENED-ANDROID-BUILD-UPDATED.zip' ]; then
+            unzip -q 'ARENA360-HARDENED-ANDROID-BUILD-UPDATED.zip' -d .arena360-extract
+            test -s .arena360-extract/work/package.json
+            cp -a .arena360-extract/work/. .
+          else
+            echo 'No supported ARINA360 source ZIP found in repository root.'
+            exit 1
+          fi
           rm -rf .arena360-extract
+          test -s package.json
+          node -p "'Validating package: ' + require('./package.json').name"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -34,6 +48,8 @@ jobs:
         run: npm run lint
       - name: Safety and security regression tests
         run: npm run test:safety
+      - name: API regression tests
+        run: npm run test:api
       - name: Production web build
         run: npm run build
       - name: Dependency audit report
