@@ -1,0 +1,34 @@
+name: Inspect ARINA360 demo authentication source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/inspect-demo-auth.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract uploaded source and inspect auth contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/arina
+          unzip -q 'хамгийн сүүлийн зип.zip' -d /tmp/arina
+          cd /tmp/arina/ARENA360
+          echo '=== PACKAGE SCRIPTS ==='
+          node -e "const p=require('./package.json'); console.log(JSON.stringify({name:p.name,scripts:p.scripts},null,2))"
+          echo '=== API AUTH IMPLEMENTATION ==='
+          grep -n -C 7 -E 'demoLogin|login|API_BASE_URL|async function request' src/lib/api.ts || true
+          echo '=== OTP AUTH MODAL ==='
+          sed -n '1,280p' src/components/OtpAuthModal.tsx
+          echo '=== SERVER ENTRYPOINTS ==='
+          find . -maxdepth 3 -type f \( -name 'server.ts' -o -name 'index.ts' -o -name 'server.js' -o -name 'index.js' \) -not -path './node_modules/*' -print
+          echo '=== DEMO AUTH REFERENCES ==='
+          grep -R -n -E 'demo-login|demoLogin|VITE_ENABLE_DEMO|99112233|88001122' src server api 2>/dev/null | head -240 || true
