@@ -1,10 +1,13 @@
-name: ARENA 360 Android APK
+name: Legacy Flutter prototype APK (manual only)
+
+# This is a separate Flutter prototype, not the uploaded React/Capacitor source ZIP.
+# Keep manual dispatch available, but do not build or publish it on ARINA360 pushes.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -30,13 +33,12 @@ jobs:
       - name: Analyze source
         working-directory: apps/mobile
         run: flutter analyze
-        continue-on-error: true
       - name: Build release APK
         working-directory: apps/mobile
         run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
-          name: ARENA360-Android-APK
+          name: LEGACY-FLUTTER-PROTOTYPE-APK
           path: apps/mobile/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
