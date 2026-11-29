@@ -30,21 +30,8 @@ jobs:
           echo "Source package: $(node -p "require('./package.json').name")"
           echo "Source version: $(node -p "require('./package.json').version")"
 
-      - name: Apply Android demo authentication fix
+      - name: Apply offline Android demo authentication fix
         run: node scripts/patch-demo-auth.mjs source/ARENA360
-
-      - name: Require deployed HTTPS API endpoint
-        env:
-          API_BASE_URL: ${{ vars.ARENA360_API_BASE_URL }}
-        run: |
-          if [ -z "$API_BASE_URL" ]; then
-            echo "::error::ARENA360_API_BASE_URL is not configured. Deploy the demo backend from render.yaml, then add its HTTPS URL as a GitHub Actions variable before building the APK."
-            exit 1
-          fi
-          case "$API_BASE_URL" in
-            https://*) ;;
-            *) echo "::error::ARENA360_API_BASE_URL must use HTTPS"; exit 1 ;;
-          esac
 
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
@@ -68,7 +55,7 @@ jobs:
       - name: Build web application
         working-directory: source/ARENA360
         env:
-          VITE_API_BASE_URL: ${{ vars.ARENA360_API_BASE_URL }}
+          VITE_API_BASE_URL: ''
           VITE_ENABLE_DEMO: 'true'
         run: npm run build
 
@@ -79,7 +66,7 @@ jobs:
           npm run android:assets
           npx cap sync android
           bash scripts/patch-android.sh
-          sed -i '/defaultConfig {/a\        ndk { abiFilters "arm64-v8a" }' android/app/build.gradle
+          sed -i '/defaultConfig {/a\\        ndk { abiFilters "arm64-v8a" }' android/app/build.gradle
 
       - name: Build ARM64 debug APK
         working-directory: source/ARENA360/android
@@ -101,7 +88,7 @@ jobs:
       - name: Upload installable APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ARINA360-UPLOADED-ZIP-ARM64-DEBUG-APK
+          name: ARINA360-OFFLINE-DEMO-ARM64-APK
           path: |
             source/ARENA360/android/app/build/outputs/apk/debug/app-debug.apk
             source/ARENA360/android/app/build/outputs/apk/debug/SHA256SUMS.txt
